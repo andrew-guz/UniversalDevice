@@ -1,5 +1,6 @@
 #pragma once
 
+#include <any>
 #include <chrono>
 #include <cstddef>
 #include <ctime>
@@ -8,11 +9,10 @@
 #include <Wt/WAbstractItemModel.h>
 #include <Wt/WDateTime.h>
 #include <Wt/WModelIndex.h>
-#include <Wt/cpp17/any.hpp>
 
 class IBaseChartModel : public Wt::WAbstractItemModel {
 protected:
-    virtual const Wt::cpp17::any GetValue(const int index) const = 0;
+    virtual const std::any GetValue(const int index) const = 0;
 };
 
 template<typename T>
@@ -48,7 +48,7 @@ public:
 
     virtual Wt::WModelIndex parent(const Wt::WModelIndex& index) const override { return Wt::WModelIndex(); }
 
-    virtual Wt::cpp17::any data(const Wt::WModelIndex& index, Wt::ItemDataRole role = Wt::ItemDataRole::Display) const override {
+    virtual std::any data(const Wt::WModelIndex& index, Wt::ItemDataRole role = Wt::ItemDataRole::Display) const override {
         if (index.isValid() && index.row() >= 0 && (size_t)index.row() < _data.size() && index.column() >= 0 && index.column() < 2 &&
             role == Wt::ItemDataRole::Display) {
             if (index.column() == 0) {

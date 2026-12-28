@@ -1,6 +1,7 @@
 #include "EventsWidget.hpp"
 
 #include <algorithm>
+#include <any>
 #include <memory>
 #include <string>
 #include <variant>
@@ -13,7 +14,6 @@
 #include <Wt/WModelIndex.h>
 #include <Wt/WText.h>
 #include <Wt/WVBoxLayout.h>
-#include <Wt/cpp17/any.hpp>
 #include <boost/hof/match.hpp>
 #include <fmt/format.h>
 #include <nlohmann/json_fwd.hpp>
@@ -202,7 +202,7 @@ void EventsWidget::DeleteEvent() {
     auto selectedIndexes = _eventsTable->selectedIndexes();
     if (selectedIndexes.empty())
         return;
-    auto eventJson = Wt::cpp17::any_cast<nlohmann::json>(_eventsTable->model()->data(*selectedIndexes.begin(), Wt::ItemDataRole::User));
+    auto eventJson = std::any_cast<nlohmann::json>(_eventsTable->model()->data(*selectedIndexes.begin(), Wt::ItemDataRole::User));
     auto event = eventJson.get<Event>();
     auto result = RequestHelper::DoDeleteRequest(
         { BACKEND_IP, _settings._servicePort, fmt::format("{}/{}", std::string{ API_CLIENT_EVENTS }, GetEventId(event).data()) },
@@ -233,7 +233,7 @@ void EventsWidget::OnTableSelectionChanged() {
     auto selectedIndexes = _eventsTable->selectedIndexes();
     if (selectedIndexes.empty())
         return;
-    auto eventJson = Wt::cpp17::any_cast<nlohmann::json>(_eventsTable->model()->data(*selectedIndexes.begin(), Wt::ItemDataRole::User));
+    auto eventJson = std::any_cast<nlohmann::json>(_eventsTable->model()->data(*selectedIndexes.begin(), Wt::ItemDataRole::User));
     auto event = eventJson.get<Event>();
     const auto applyType = [&](int index, const Event& event) -> void {
         _eventType->setCurrentIndex(index);
@@ -317,14 +317,14 @@ nlohmann::json EventsWidget::GetSelectedEventJsonFromTable() const {
     auto selectedIndexes = _eventsTable->selectedIndexes();
     if (selectedIndexes.empty())
         return {};
-    return Wt::cpp17::any_cast<nlohmann::json>(_eventsTable->model()->data(*selectedIndexes.begin(), Wt::ItemDataRole::User));
+    return std::any_cast<nlohmann::json>(_eventsTable->model()->data(*selectedIndexes.begin(), Wt::ItemDataRole::User));
 }
 
 Uuid EventsWidget::GetSelectedEventIdFromTable() const {
     auto selectedIndexes = _eventsTable->selectedIndexes();
     if (selectedIndexes.empty())
         return Uuid::Empty();
-    auto selectedEventJson = Wt::cpp17::any_cast<nlohmann::json>(_eventsTable->model()->data(*selectedIndexes.begin(), Wt::ItemDataRole::User));
+    auto selectedEventJson = std::any_cast<nlohmann::json>(_eventsTable->model()->data(*selectedIndexes.begin(), Wt::ItemDataRole::User));
     return GetEventId(selectedEventJson.get<Event>());
 }
 

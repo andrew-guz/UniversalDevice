@@ -1,10 +1,9 @@
 #pragma once
 
+#include <any>
 #include <string>
 #include <utility>
 #include <vector>
-
-#include <Wt/cpp17/any.hpp>
 
 #include "BaseChartModel.hpp"
 #include "Enums.hpp"
@@ -22,7 +21,7 @@ public:
     void SetData(const std::vector<UniversalValue>& data) { UpdateData(data); }
 
 protected:
-    virtual const Wt::cpp17::any GetValue(const int index) const override {
+    virtual const std::any GetValue(const int index) const override {
         const UniversalData& value = this->_data[index]._values.at(_parameterName);
         switch (value.GetType()) {
             case UniversalDataType::Bool:
