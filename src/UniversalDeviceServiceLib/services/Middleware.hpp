@@ -19,9 +19,11 @@ struct Authorization {
         if (request.url == API_VERSION)
             return;
 
-        // not authorized - NOT allowed
-        // client -  ALL allowed
-        // device or any other (direct request) - NOT allowed
+        // WebSocket auth should be allowed
+        if (request.url == API_DEVICE_WEBSOCKETS && request.upgrade)
+            return;
+
+        // REST is allowed only for the service account.
         const std::string authorization = request.get_header_value("Authorization");
         const auto [valid, login, _] = AccountManager::Instance()->ParseAuthorizationString(authorization);
         if (!valid || login != Constants::LoginService) {
