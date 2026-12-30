@@ -1,6 +1,5 @@
 #include "LogsWidget.hpp"
 
-#include <cstddef>
 #include <memory>
 #include <string>
 #include <vector>
@@ -94,8 +93,8 @@ std::vector<LogInformation> LogsWidget::GetLogs() {
 }
 
 void LogsWidget::OnLogSelected() {
-    size_t index = _logFiles->currentIndex();
-    if (index < 0 && index >= _logs.size())
+    int index = _logFiles->currentIndex();
+    if (index < 0 || index >= _logs.size())
         _logContent->setText({});
     else
         _logContent->setText(_logs[index]._fileContent);
