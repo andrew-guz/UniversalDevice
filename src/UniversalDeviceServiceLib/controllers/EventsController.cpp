@@ -1,6 +1,7 @@
 #include "EventsController.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -24,6 +25,19 @@
 #include "Marshaling.hpp"
 #include "Provider.hpp"
 #include "RelayEvent.hpp"
+#include "ThermometerEvent.hpp"
+#include "ThermostatEvent.hpp"
+
+namespace {
+    bool MissingTemperature(const Event& event) {
+        return std::visit(
+            boost::hof::match(
+                [](const ThermometerEvent& thermometerEvent) { return thermometerEvent._temperature == std::numeric_limits<float>::lowest(); },
+                [](const ThermostatEvent& thermostatEvent) { return thermostatEvent._temperature == std::numeric_limits<float>::lowest(); },
+                [](const auto&) { return false; }),
+            event);
+    }
+} // namespace
 
 EventsController::EventsController(IQueryExecutor* queryExecutor) :
     Controller(queryExecutor) //
@@ -73,6 +87,11 @@ std::optional<Event> EventsController::GetById(const Uuid& id) const {
 bool EventsController::Add(const Event& event) {
     std::lock_guard<std::mutex> lockGuard{ _mutex };
 
+    if (MissingTemperature(event)) {
+        LOG_ERROR_MSG("Invalid Event - missing temperature");
+        return false;
+    }
+
     if (_cache.empty())
         FillCache();
 
@@ -98,6 +117,11 @@ std::optional<Event> EventsController::Update(Event& event) {
 
     if (iter == _cache.end()) {
         LOG_ERROR_MSG("Event not found");
+        return std::nullopt;
+    }
+
+    if (MissingTemperature(event)) {
+        LOG_ERROR_MSG("Invalid Event - missing temperature");
         return std::nullopt;
     }
 
