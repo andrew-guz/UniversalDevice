@@ -5,7 +5,7 @@
 #include <optional>
 
 struct ThermometerValue {
-    float _value = std::numeric_limits<float>::min();
+    float _value = std::numeric_limits<float>::lowest();
 
     std::optional<std::chrono::system_clock::time_point> _timestamp = std::nullopt;
 

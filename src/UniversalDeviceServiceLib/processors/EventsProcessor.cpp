@@ -56,7 +56,8 @@ void EventsProcessor::ProcessTimerEvent(const std::chrono::system_clock::time_po
 
 void EventsProcessor::ProcessThermometerEvent(const ThermometerEvent& thermometerEvent, const Message& message) {
     auto thermometerCurrentValue = message._data.get<ThermometerValue>();
-    if (thermometerCurrentValue._value == std::numeric_limits<int>::min()) {
+    if (thermometerCurrentValue._value == std::numeric_limits<float>::lowest() ||
+        thermometerEvent._temperature == std::numeric_limits<float>::lowest()) {
         LOG_ERROR_MSG("Invalid value in EventsProcessor::ProcessThermometerEvent");
         return;
     }
@@ -84,7 +85,8 @@ void EventsProcessor::ProcessRelayEvent(const RelayEvent& relayEvent, const Mess
 
 void EventsProcessor::ProcessThermostatEvent(const ThermostatEvent& thermostatEvent, const Message& message) {
     auto thermometerCurrentValue = message._data.get<ThermometerValue>();
-    if (thermometerCurrentValue._value == std::numeric_limits<int>::min()) {
+    if (thermometerCurrentValue._value == std::numeric_limits<float>::lowest() ||
+        thermostatEvent._temperature == std::numeric_limits<float>::lowest()) {
         LOG_ERROR_MSG("Invalid value in EventsProcessor::ProcessThermostatEvent");
         return;
     }

@@ -8,7 +8,7 @@
 
 struct ThermometerEvent final : public BaseEvent {
     const EventType _type = EventType::Thermometer;
-    float _temperature = std::numeric_limits<float>::min();
+    float _temperature = std::numeric_limits<float>::lowest();
     bool _lower = true;
     Command _command;
 };

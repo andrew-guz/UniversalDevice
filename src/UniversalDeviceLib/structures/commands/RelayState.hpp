@@ -3,5 +3,5 @@
 #include <limits>
 
 struct RelayState final {
-    int _state = std::numeric_limits<float>::min();
+    int _state = std::numeric_limits<int>::min();
 };

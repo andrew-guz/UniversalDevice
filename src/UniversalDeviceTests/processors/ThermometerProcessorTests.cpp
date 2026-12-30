@@ -46,6 +46,17 @@ TEST_CASE("ThermometerProcessor acknowledge") {
             REQUIRE(thermometerValuesController.Get(deviceId).size() == 1);
         }
 
+        SECTION("missing value is not stored, but acknowledged") {
+            const Message message =
+                MessageHelper::CreateDeviceMessage(DeviceType::Thermometer, deviceId, Subject::ThermometerCurrentValue, ThermometerValue{});
+
+            const nlohmann::json result = processor.ProcessMessage(std::chrono::system_clock::now(), message);
+
+            REQUIRE(result.contains("acknowledge"));
+            REQUIRE(result.at("acknowledge").get<Uuid>() == message._header._id);
+            REQUIRE(thermometerValuesController.Get(deviceId).empty());
+        }
+
         SECTION("-127 (no sensor) is not stored, but acknowledged") {
             const Message message = MessageHelper::CreateDeviceMessage(DeviceType::Thermometer,
                                                                        deviceId,

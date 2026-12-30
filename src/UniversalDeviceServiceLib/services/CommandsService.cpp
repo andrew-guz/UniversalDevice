@@ -1,8 +1,12 @@
 #include "CommandsService.hpp"
 
+#include <limits>
 #include <optional>
 #include <string>
+#include <variant>
 
+#include <boost/hof.hpp>
+#include <boost/hof/match.hpp>
 #include <crow.h>
 #include <crow/app.h>
 #include <crow/common.h>
@@ -45,6 +49,12 @@ crow::response CommandsService::SetCommands(const crow::request& request, const 
     try {
         const Uuid id = Uuid{ idString };
         const Command command = nlohmann::json::parse(request.body).get<Command>();
+        const bool missingRelayState =
+            std::visit(boost::hof::match([](const RelayState& relayState) { return relayState._state == std::numeric_limits<int>::min(); },
+                                         [](const ThermometerLedBrightness&) { return false; }),
+                       command);
+        if (missingRelayState)
+            return crow::response(crow::BAD_REQUEST);
         if (_controller.AddOrUpdate(id, command)) {
             auto connection = WebsocketsCache::Instance()->GetWebSocketConnection(Uuid(idString));
             if (connection)

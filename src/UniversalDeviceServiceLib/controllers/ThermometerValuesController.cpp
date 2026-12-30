@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <iterator>
+#include <limits>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -34,7 +35,7 @@ ThermometerValuesController::ThermometerValuesController(IQueryExecutor* queryEx
 bool ThermometerValuesController::Add(const Uuid& id, const ThermometerValue& value) {
     std::lock_guard<std::mutex> lockGuard{ _mutex };
 
-    if (!value._timestamp.has_value()) {
+    if (!value._timestamp.has_value() || value._value == std::numeric_limits<float>::lowest()) {
         LOG_ERROR_MSG("Invalid ThermometerValue");
         return false;
     }

@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cstdint>
 #include <iterator>
+#include <limits>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -29,7 +30,7 @@ MotionRelayValuesController::MotionRelayValuesController(IQueryExecutor* queryEx
 bool MotionRelayValuesController::Add(const Uuid& id, const MotionRelayValue& value) {
     std::lock_guard<std::mutex> lockGuard{ _mutex };
 
-    if (!value._timestamp.has_value()) {
+    if (!value._timestamp.has_value() || value._state == std::numeric_limits<int>::min()) {
         LOG_ERROR_MSG("Invalid MotionRelayValue");
         return false;
     }
