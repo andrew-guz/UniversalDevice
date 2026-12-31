@@ -94,7 +94,7 @@ std::vector<LogInformation> LogsWidget::GetLogs() {
 
 void LogsWidget::OnLogSelected() {
     int index = _logFiles->currentIndex();
-    if (index < 0 || index >= _logs.size())
+    if (index < 0 || index >= (int)_logs.size())
         _logContent->setText({});
     else
         _logContent->setText(_logs[index]._fileContent);
