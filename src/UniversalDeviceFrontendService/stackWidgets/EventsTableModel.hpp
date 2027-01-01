@@ -1,12 +1,12 @@
 #pragma once
 
+#include <any>
 #include <string>
 #include <vector>
 
 #include <Wt/WAbstractItemModel.h>
 #include <Wt/WGlobal.h>
 #include <Wt/WModelIndex.h>
-#include <Wt/cpp17/any.hpp>
 #include <nlohmann/json.hpp>
 #include <nlohmann/json_fwd.hpp>
 
@@ -26,11 +26,11 @@ public:
 
     virtual Wt::WModelIndex parent(const Wt::WModelIndex& index) const override;
 
-    virtual Wt::cpp17::any data(const Wt::WModelIndex& index, Wt::ItemDataRole role = Wt::ItemDataRole::Display) const override;
+    virtual std::any data(const Wt::WModelIndex& index, Wt::ItemDataRole role = Wt::ItemDataRole::Display) const override;
 
-    virtual Wt::cpp17::any headerData(int section,
-                                      Wt::Orientation orientation = Wt::Orientation::Horizontal,
-                                      Wt::ItemDataRole role = Wt::ItemDataRole::Display) const override;
+    virtual std::any headerData(int section,
+                                Wt::Orientation orientation = Wt::Orientation::Horizontal,
+                                Wt::ItemDataRole role = Wt::ItemDataRole::Display) const override;
 
     static std::string EventTypeDisplayName(EventType eventType);
 

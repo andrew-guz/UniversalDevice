@@ -1,7 +1,7 @@
 #include <algorithm>
+#include <functional>
 #include <mutex>
 #include <utility>
-#include <vector>
 
 #include <crow/websocket.h>
 
@@ -16,22 +16,21 @@ void WebsocketsCache::AddWebSocketConnection(const Uuid& id, crow::websocket::co
     _webSocketConnections.insert(std::make_pair(id, &connection));
 }
 
-crow::websocket::connection* WebsocketsCache::GetWebSocketConnection(const Uuid& id) {
+void WebsocketsCache::DoForOne(const Uuid& id, std::function<void(crow::websocket::connection*)> function, bool* found) {
     std::lock_guard<std::mutex> lock(_webSocketConnectionsMutex);
     auto iter = std::find_if(_webSocketConnections.begin(), _webSocketConnections.end(), [&id](const auto& p) { return p.first == id; });
-    if (iter != _webSocketConnections.end())
-        return iter->second;
-    return nullptr;
+    if (iter != _webSocketConnections.end()) {
+        if (found)
+            *found = true;
+        function(iter->second);
+    }
 }
 
-std::vector<crow::websocket::connection*> WebsocketsCache::ListWebSocketConnections() {
+void WebsocketsCache::DoForAll(std::function<void(crow::websocket::connection*)> function) {
     std::lock_guard<std::mutex> lock(_webSocketConnectionsMutex);
-    std::vector<crow::websocket::connection*> result;
-    result.reserve(_webSocketConnections.size());
     for (auto iter = _webSocketConnections.begin(); iter != _webSocketConnections.end(); ++iter) {
-        result.push_back(iter->second);
+        function(iter->second);
     }
-    return result;
 }
 
 void WebsocketsCache::DeleteWebSocketConnection(crow::websocket::connection& connection) {

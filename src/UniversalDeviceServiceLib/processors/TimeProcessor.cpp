@@ -3,6 +3,7 @@
 #include <chrono>
 #include <string>
 
+#include <crow/websocket.h>
 #include <nlohmann/json.hpp>
 #include <nlohmann/json_fwd.hpp>
 
@@ -18,7 +19,7 @@ nlohmann::json TimeProcessor::ProcessMessage(const std::chrono::system_clock::ti
     // Notify all devices about current time
     const std::string dateTimeString = TimeHelper::TimeToString(timestamp);
     const auto [hour, minute, day, month, year] = TimeHelper::GetHourMinuteDayMonthYear(timestamp);
-    for (const auto& connection : WebsocketsCache::Instance()->ListWebSocketConnections()) {
+    WebsocketsCache::Instance()->DoForAll([&](crow::websocket::connection* connection) {
         connection->send_text(nlohmann::json{
             { "date-time", dateTimeString },
             { "hour", hour },
@@ -28,7 +29,7 @@ nlohmann::json TimeProcessor::ProcessMessage(const std::chrono::system_clock::ti
             { "year", year },
         }
                                   .dump());
-    }
+    });
 
     // Maybe it's time to cleanup database
     _cleanupController.Cleanup(timestamp);

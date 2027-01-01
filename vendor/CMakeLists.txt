@@ -12,6 +12,7 @@ set(BUILD_EXAMPLES off)
 set(ENABLE_LIBWTTEST off)
 set(ENABLE_LIBWTDBO off)
 set(SHARED_LIBS off)
+set(WT_CPP17_ANY_IMPLEMENTATION "std")
 add_subdirectory(wt)
 
 set(USE_TLS on)

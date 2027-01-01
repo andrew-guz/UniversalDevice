@@ -1,12 +1,12 @@
 #include "EventsTableModel.hpp"
 
+#include <any>
 #include <cstddef>
 #include <string>
 #include <vector>
 
 #include <Wt/WGlobal.h>
 #include <Wt/WModelIndex.h>
-#include <Wt/cpp17/any.hpp>
 #include <fmt/format.h>
 #include <nlohmann/json_fwd.hpp>
 
@@ -58,7 +58,7 @@ Wt::WModelIndex EventsTableModel::index(int row, int column, const Wt::WModelInd
 
 Wt::WModelIndex EventsTableModel::parent(const Wt::WModelIndex& index) const { return Wt::WModelIndex(); }
 
-Wt::cpp17::any EventsTableModel::data(const Wt::WModelIndex& index, Wt::ItemDataRole role) const {
+std::any EventsTableModel::data(const Wt::WModelIndex& index, Wt::ItemDataRole role) const {
     if (index.isValid() && index.row() >= 0 && (size_t)index.row() < _data.size() && index.column() >= 0 && index.column() < Columns::Count) {
         auto event = _data[index.row()].get<Event>();
         if (role == Wt::ItemDataRole::Display) {
@@ -83,7 +83,7 @@ Wt::cpp17::any EventsTableModel::data(const Wt::WModelIndex& index, Wt::ItemData
     return {};
 }
 
-Wt::cpp17::any EventsTableModel::headerData(int section, Wt::Orientation orientation, Wt::ItemDataRole role) const {
+std::any EventsTableModel::headerData(int section, Wt::Orientation orientation, Wt::ItemDataRole role) const {
     if (section >= 0 && section < Columns::Count && orientation == Wt::Orientation::Horizontal && role == Wt::ItemDataRole::Display) {
         switch (section) {
             case Columns::Name:

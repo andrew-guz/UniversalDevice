@@ -101,10 +101,10 @@ void DeviceButton::Refresh() {
         if (additionalData.size())
             text += std::string("<br/><br/>") + additionalData + std::string("<br/><br/>") + TimeHelper::TimeToShortString(timestamp);
 
-        auto currentTime = std::chrono::system_clock::now();
-        if (currentTime - timestamp > std::chrono::minutes(5))
+        const auto delay = std::chrono::system_clock::now() - timestamp;
+        if (delay >= std::chrono::minutes(5) && delay < std::chrono::hours(1))
             decorationStyle().setBorder(WBorder(Wt::BorderStyle::Solid, 2, Wt::StandardColor::Red));
-        else if (currentTime - timestamp > std::chrono::hours(1))
+        else if (delay >= std::chrono::hours(1))
             decorationStyle().setBorder(WBorder(Wt::BorderStyle::Solid, 2, Wt::StandardColor::DarkRed));
         else
             decorationStyle().setBorder(WBorder(Wt::BorderStyle::Solid, 1, Wt::StandardColor::DarkGray));

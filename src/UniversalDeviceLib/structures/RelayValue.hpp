@@ -5,7 +5,7 @@
 #include <optional>
 
 struct RelayValue {
-    int _state = std::numeric_limits<float>::min();
+    int _state = std::numeric_limits<int>::min();
 
     std::optional<std::chrono::system_clock::time_point> _timestamp = std::nullopt;
 };

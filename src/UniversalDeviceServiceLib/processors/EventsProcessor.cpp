@@ -10,6 +10,7 @@
 
 #include <boost/hof.hpp>
 #include <boost/hof/match.hpp>
+#include <crow/websocket.h>
 #include <fmt/format.h>
 #include <nlohmann/json.hpp>
 #include <nlohmann/json_fwd.hpp>
@@ -56,7 +57,8 @@ void EventsProcessor::ProcessTimerEvent(const std::chrono::system_clock::time_po
 
 void EventsProcessor::ProcessThermometerEvent(const ThermometerEvent& thermometerEvent, const Message& message) {
     auto thermometerCurrentValue = message._data.get<ThermometerValue>();
-    if (thermometerCurrentValue._value == std::numeric_limits<int>::min()) {
+    if (thermometerCurrentValue._value == std::numeric_limits<float>::lowest() ||
+        thermometerEvent._temperature == std::numeric_limits<float>::lowest()) {
         LOG_ERROR_MSG("Invalid value in EventsProcessor::ProcessThermometerEvent");
         return;
     }
@@ -84,7 +86,8 @@ void EventsProcessor::ProcessRelayEvent(const RelayEvent& relayEvent, const Mess
 
 void EventsProcessor::ProcessThermostatEvent(const ThermostatEvent& thermostatEvent, const Message& message) {
     auto thermometerCurrentValue = message._data.get<ThermometerValue>();
-    if (thermometerCurrentValue._value == std::numeric_limits<int>::min()) {
+    if (thermometerCurrentValue._value == std::numeric_limits<float>::lowest() ||
+        thermostatEvent._temperature == std::numeric_limits<float>::lowest()) {
         LOG_ERROR_MSG("Invalid value in EventsProcessor::ProcessThermostatEvent");
         return;
     }
@@ -141,11 +144,10 @@ void EventsProcessor::SendCommand(const Uuid& id, const Command& command, const 
             return;
 
         if (_commandsController.AddOrUpdate(id, command)) {
-            auto connection = WebsocketsCache::Instance()->GetWebSocketConnection(id);
-            if (connection) {
+            WebsocketsCache::Instance()->DoForOne(id, [&](crow::websocket::connection* connection) {
                 connection->send_text(static_cast<nlohmann::json>(command).dump());
                 LOG_INFO_MSG(logMessage);
-            }
+            });
         }
     } catch (...) {
         LOG_ERROR_MSG(fmt::format("EventsProcessor::SendCommand '{}' failed", static_cast<nlohmann::json>(command).dump()));

@@ -76,6 +76,14 @@ TEST_CASE("ThermometerValuesController") {
                                                 ThermometerValue{
                                                     ._value = ThermometerValue::InvalidTemperature,
                                                 }) == false);
+
+        REQUIRE(thermometerValuesController.Add(deviceId, ThermometerValue{ ._timestamp = timePoint2 }) == false);
+        REQUIRE(thermometerValuesController.Get(deviceId, 100).size() == 2);
+
+        ThermometerValuesController reloadedController{ &storage, devicesController };
+        REQUIRE(reloadedController.Get(deviceId, 100).size() == 2);
+        REQUIRE(reloadedController.Get(deviceId, 100).at(0)._value == 20.0f);
+        REQUIRE(reloadedController.Get(deviceId, 100).at(1)._value == 10.0f);
     } catch (...) {
         REQUIRE(false);
     }

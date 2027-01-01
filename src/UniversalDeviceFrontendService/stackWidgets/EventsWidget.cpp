@@ -1,6 +1,7 @@
 #include "EventsWidget.hpp"
 
 #include <algorithm>
+#include <any>
 #include <memory>
 #include <string>
 #include <variant>
@@ -13,7 +14,6 @@
 #include <Wt/WModelIndex.h>
 #include <Wt/WText.h>
 #include <Wt/WVBoxLayout.h>
-#include <Wt/cpp17/any.hpp>
 #include <boost/hof/match.hpp>
 #include <fmt/format.h>
 #include <nlohmann/json_fwd.hpp>
@@ -73,7 +73,13 @@ EventsWidget::EventsWidget(IStackHolder* stackHolder, const ApplicationSettings&
 
     auto deleteButton = tableLayout->addWidget(std::make_unique<Wt::WPushButton>("Удалить"), 0, Wt::AlignmentFlag::Left | Wt::AlignmentFlag::Top);
     WidgetHelper::SetUsualButtonSize(deleteButton);
-    deleteButton->clicked().connect([&] { DeleteEvent(); });
+    deleteButton->clicked().connect([&] {
+        if (!_stackHolder->CanEdit()) {
+            WidgetHelper::ShowAccountRightsMessage(this);
+            return;
+        }
+        DeleteEvent();
+    });
 
     _eventsTableModel = std::make_shared<EventsTableModel>();
 
@@ -99,12 +105,26 @@ EventsWidget::EventsWidget(IStackHolder* stackHolder, const ApplicationSettings&
 
     auto addButton = addUpdateLayout->addWidget(std::make_unique<Wt::WPushButton>("Добавить"), 0, Wt::AlignmentFlag::Left | Wt::AlignmentFlag::Top);
     WidgetHelper::SetUsualButtonSize(addButton);
-    addButton->clicked().connect([&] { AddEvent(); });
+    addButton->clicked().connect([&] {
+        if (!_stackHolder->CanEdit()) {
+            WidgetHelper::ShowAccountRightsMessage(this);
+            return;
+        }
+
+        AddEvent();
+    });
 
     auto updateButton =
         addUpdateLayout->addWidget(std::make_unique<Wt::WPushButton>("Применить"), 0, Wt::AlignmentFlag::Right | Wt::AlignmentFlag::Top);
     WidgetHelper::SetUsualButtonSize(updateButton);
-    updateButton->clicked().connect([&] { UpdateEvent(); });
+    updateButton->clicked().connect([&] {
+        if (!_stackHolder->CanEdit()) {
+            WidgetHelper::ShowAccountRightsMessage(this);
+            return;
+        }
+
+        UpdateEvent();
+    });
 
     auto eventGroup = editLayout->addWidget(std::make_unique<Wt::WGroupBox>("Событие"), 1, Wt::AlignmentFlag::Top);
     auto eventLayout = eventGroup->setLayout(std::make_unique<Wt::WVBoxLayout>());
@@ -182,7 +202,7 @@ void EventsWidget::DeleteEvent() {
     auto selectedIndexes = _eventsTable->selectedIndexes();
     if (selectedIndexes.empty())
         return;
-    auto eventJson = Wt::cpp17::any_cast<nlohmann::json>(_eventsTable->model()->data(*selectedIndexes.begin(), Wt::ItemDataRole::User));
+    auto eventJson = std::any_cast<nlohmann::json>(_eventsTable->model()->data(*selectedIndexes.begin(), Wt::ItemDataRole::User));
     auto event = eventJson.get<Event>();
     auto result = RequestHelper::DoDeleteRequest(
         { BACKEND_IP, _settings._servicePort, fmt::format("{}/{}", std::string{ API_CLIENT_EVENTS }, GetEventId(event).data()) },
@@ -213,7 +233,7 @@ void EventsWidget::OnTableSelectionChanged() {
     auto selectedIndexes = _eventsTable->selectedIndexes();
     if (selectedIndexes.empty())
         return;
-    auto eventJson = Wt::cpp17::any_cast<nlohmann::json>(_eventsTable->model()->data(*selectedIndexes.begin(), Wt::ItemDataRole::User));
+    auto eventJson = std::any_cast<nlohmann::json>(_eventsTable->model()->data(*selectedIndexes.begin(), Wt::ItemDataRole::User));
     auto event = eventJson.get<Event>();
     const auto applyType = [&](int index, const Event& event) -> void {
         _eventType->setCurrentIndex(index);
@@ -297,14 +317,14 @@ nlohmann::json EventsWidget::GetSelectedEventJsonFromTable() const {
     auto selectedIndexes = _eventsTable->selectedIndexes();
     if (selectedIndexes.empty())
         return {};
-    return Wt::cpp17::any_cast<nlohmann::json>(_eventsTable->model()->data(*selectedIndexes.begin(), Wt::ItemDataRole::User));
+    return std::any_cast<nlohmann::json>(_eventsTable->model()->data(*selectedIndexes.begin(), Wt::ItemDataRole::User));
 }
 
 Uuid EventsWidget::GetSelectedEventIdFromTable() const {
     auto selectedIndexes = _eventsTable->selectedIndexes();
     if (selectedIndexes.empty())
         return Uuid::Empty();
-    auto selectedEventJson = Wt::cpp17::any_cast<nlohmann::json>(_eventsTable->model()->data(*selectedIndexes.begin(), Wt::ItemDataRole::User));
+    auto selectedEventJson = std::any_cast<nlohmann::json>(_eventsTable->model()->data(*selectedIndexes.begin(), Wt::ItemDataRole::User));
     return GetEventId(selectedEventJson.get<Event>());
 }
 
