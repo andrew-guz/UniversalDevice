@@ -37,6 +37,8 @@ private:
 
     void OnSettings();
 
+    void CreateButtons();
+
 private:
     Wt::WVBoxLayout* _mainLayout = nullptr;
     std::vector<std::pair<Wt::WWidget*, Wt::WLayout*>> _widgets;

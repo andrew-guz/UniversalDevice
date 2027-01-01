@@ -57,66 +57,16 @@ namespace {
 
 DevicesWidget::DevicesWidget(IStackHolder* stackHolder, const ApplicationSettings& settings) :
     BaseStackWidget(stackHolder, settings) {
-    _mainLayout = setLayout(std::make_unique<WVBoxLayout>());
-    setOverflow(Overflow::Scroll, Orientation::Vertical);
-
-    auto buttonsCanvas = _mainLayout->addWidget(std::make_unique<WContainerWidget>(), 0, AlignmentFlag::Top);
-    auto buttonsLayout = buttonsCanvas->setLayout(std::make_unique<WHBoxLayout>());
-    buttonsLayout->setContentsMargins(0, 0, 0, 0);
-
-    auto exitButton = buttonsLayout->addWidget(std::make_unique<WPushButton>("Выход"), 0, AlignmentFlag::Left);
-    WidgetHelper::SetUsualButtonSize(exitButton);
-    exitButton->clicked().connect([this]() {
-        WApplication::instance()->removeCookie(Http::Cookie{ "authorization" });
-        _stackHolder->SetAccountType(AccountType::Undefined);
-        _stackHolder->SetWidget(StackWidgetType::Login, {});
-    });
-
-    auto eventsButton = buttonsLayout->addWidget(std::make_unique<WPushButton>("События"), 0, AlignmentFlag::Center);
-    WidgetHelper::SetUsualButtonSize(eventsButton);
-    eventsButton->clicked().connect([this]() { _stackHolder->SetWidget(StackWidgetType::Events, {}); });
-
-    auto scenariosButton = buttonsLayout->addWidget(std::make_unique<WPushButton>("Сценарии"), 0, AlignmentFlag::Center);
-    WidgetHelper::SetUsualButtonSize(scenariosButton);
-    scenariosButton->clicked().connect([this]() { _stackHolder->SetWidget(StackWidgetType::Scenarios, {}); });
-
-    auto logsButton = buttonsLayout->addWidget(std::make_unique<WPushButton>("Логи"), 0, AlignmentFlag::Center);
-    WidgetHelper::SetUsualButtonSize(logsButton);
-    logsButton->clicked().connect([this]() {
-        if (!_stackHolder->IsAdmin()) {
-            WidgetHelper::ShowAccountRightsMessage(this);
-            return;
-        }
-
-        _stackHolder->SetWidget(StackWidgetType::Logs, {});
-    });
-
-    auto settingsButton = buttonsLayout->addWidget(std::make_unique<WPushButton>("Настройки"), 0, AlignmentFlag::Center);
-    WidgetHelper::SetUsualButtonSize(settingsButton);
-    settingsButton->clicked().connect([this]() {
-        if (!_stackHolder->IsAdmin()) {
-            WidgetHelper::ShowAccountRightsMessage(this);
-            return;
-        }
-
-        OnSettings();
-    });
-
-    auto refreshButton = buttonsLayout->addWidget(std::make_unique<WPushButton>("Обновить..."), 0, AlignmentFlag::Right);
-    WidgetHelper::SetUsualButtonSize(refreshButton);
-    refreshButton->clicked().connect([this]() { Refresh(); });
-
+    CreateButtons();
     Refresh();
 }
 
 void DevicesWidget::Initialize(const std::string& data) { Refresh(); }
 
 void DevicesWidget::Clear() {
-    for (auto iter = _widgets.rbegin(); iter != _widgets.rend(); ++iter) {
-        iter->second->removeWidget(iter->first);
-    }
-
     _widgets.clear();
+    clear();
+    CreateButtons();
 }
 
 void DevicesWidget::Refresh() {
@@ -345,4 +295,55 @@ void DevicesWidget::OnSettings() {
                 WidgetHelper::ShowSimpleMessage(this, "Ошибка", "Ошибка смены уроня логирования");
         }
     }
+}
+
+void DevicesWidget::CreateButtons() {
+    _mainLayout = setLayout(std::make_unique<WVBoxLayout>());
+    setOverflow(Overflow::Scroll, Orientation::Vertical);
+
+    auto buttonsCanvas = _mainLayout->addWidget(std::make_unique<WContainerWidget>(), 0, AlignmentFlag::Top);
+    auto buttonsLayout = buttonsCanvas->setLayout(std::make_unique<WHBoxLayout>());
+    buttonsLayout->setContentsMargins(0, 0, 0, 0);
+
+    auto exitButton = buttonsLayout->addWidget(std::make_unique<WPushButton>("Выход"), 0, AlignmentFlag::Left);
+    WidgetHelper::SetUsualButtonSize(exitButton);
+    exitButton->clicked().connect([this]() {
+        WApplication::instance()->removeCookie(Http::Cookie{ "authorization" });
+        _stackHolder->SetAccountType(AccountType::Undefined);
+        _stackHolder->SetWidget(StackWidgetType::Login, {});
+    });
+
+    auto eventsButton = buttonsLayout->addWidget(std::make_unique<WPushButton>("События"), 0, AlignmentFlag::Center);
+    WidgetHelper::SetUsualButtonSize(eventsButton);
+    eventsButton->clicked().connect([this]() { _stackHolder->SetWidget(StackWidgetType::Events, {}); });
+
+    auto scenariosButton = buttonsLayout->addWidget(std::make_unique<WPushButton>("Сценарии"), 0, AlignmentFlag::Center);
+    WidgetHelper::SetUsualButtonSize(scenariosButton);
+    scenariosButton->clicked().connect([this]() { _stackHolder->SetWidget(StackWidgetType::Scenarios, {}); });
+
+    auto logsButton = buttonsLayout->addWidget(std::make_unique<WPushButton>("Логи"), 0, AlignmentFlag::Center);
+    WidgetHelper::SetUsualButtonSize(logsButton);
+    logsButton->clicked().connect([this]() {
+        if (!_stackHolder->IsAdmin()) {
+            WidgetHelper::ShowAccountRightsMessage(this);
+            return;
+        }
+
+        _stackHolder->SetWidget(StackWidgetType::Logs, {});
+    });
+
+    auto settingsButton = buttonsLayout->addWidget(std::make_unique<WPushButton>("Настройки"), 0, AlignmentFlag::Center);
+    WidgetHelper::SetUsualButtonSize(settingsButton);
+    settingsButton->clicked().connect([this]() {
+        if (!_stackHolder->IsAdmin()) {
+            WidgetHelper::ShowAccountRightsMessage(this);
+            return;
+        }
+
+        OnSettings();
+    });
+
+    auto refreshButton = buttonsLayout->addWidget(std::make_unique<WPushButton>("Обновить..."), 0, AlignmentFlag::Right);
+    WidgetHelper::SetUsualButtonSize(refreshButton);
+    refreshButton->clicked().connect([this]() { Refresh(); });
 }
