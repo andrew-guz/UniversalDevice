@@ -38,6 +38,7 @@
 #include "RequestHelper.hpp"
 #include "Scenario.hpp"
 #include "ScenarioButton.hpp"
+#include "SessionStore.hpp"
 #include "String.hpp"
 #include "UrlHelper.hpp"
 #include "WidgetHelper.hpp"
@@ -308,6 +309,8 @@ void DevicesWidget::CreateButtons() {
     auto exitButton = buttonsLayout->addWidget(std::make_unique<WPushButton>("Выход"), 0, AlignmentFlag::Left);
     WidgetHelper::SetUsualButtonSize(exitButton);
     exitButton->clicked().connect([this]() {
+        SessionStore::Instance()->Remove(_stackHolder->GetSessionId());
+        _stackHolder->SetSessionId({});
         WApplication::instance()->removeCookie(Http::Cookie{ "authorization" });
         _stackHolder->SetAccountType(AccountType::Undefined);
         _stackHolder->SetWidget(StackWidgetType::Login, {});

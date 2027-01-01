@@ -15,10 +15,10 @@
 
 #include "AccountManager.hpp"
 #include "ApplicationSettings.hpp"
-#include "Base64Helper.hpp"
 #include "BaseStackWidget.hpp"
 #include "Enums.hpp"
 #include "IStackHolder.hpp"
+#include "SessionStore.hpp"
 #include "WidgetHelper.hpp"
 
 using namespace Wt;
@@ -44,12 +44,11 @@ void LoginWidget::Initialize(const std::string& data) {
     _login->setText({});
     _password->setText({});
     if (data.size()) {
-        auto decoded = Base64Helper::FromBase64(data);
-        auto delimeter = decoded.find(":");
-        if (delimeter != std::string::npos) {
-            _login->setText(decoded.substr(0, delimeter));
-            _password->setText(decoded.substr(delimeter + 1));
-            Login();
+        const auto session = SessionStore::Instance()->Find(data);
+        if (session.has_value()) {
+            _stackHolder->SetSessionId(data);
+            _stackHolder->SetAccountType(session->_accountType);
+            _stackHolder->SetWidget(StackWidgetType::Devices, {});
         }
     }
 }
@@ -69,12 +68,12 @@ void LoginWidget::Login() {
     }
 
     _stackHolder->SetAccountType(accountType);
-    const std::string data = login + ":" + password;
-    const std::string encoded = Base64Helper::ToBase64(data);
+    const std::string sessionId = SessionStore::Instance()->Create(login, accountType);
+    _stackHolder->SetSessionId(sessionId);
     Http::Cookie authorizationCookie("authorization");
     authorizationCookie.setMaxAge(std::chrono::seconds(60 * 60 * 24 * 10));
     authorizationCookie.setSecure(true);
-    authorizationCookie.setValue(encoded);
+    authorizationCookie.setValue(sessionId);
     WApplication::instance()->setCookie(authorizationCookie);
     _stackHolder->SetWidget(StackWidgetType::Devices, {});
 }

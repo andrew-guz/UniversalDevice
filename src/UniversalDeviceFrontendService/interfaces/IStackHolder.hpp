@@ -29,6 +29,10 @@ public:
 
     virtual void SetAccountType(AccountType accountType) = 0;
 
+    virtual const std::string& GetSessionId() const = 0;
+
+    virtual void SetSessionId(const std::string& sessionId) = 0;
+
     bool CanEdit() const { return GetAccountType() == AccountType::User || GetAccountType() == AccountType::Admin; }
 
     bool IsAdmin() const { return GetAccountType() == AccountType::Admin; }

@@ -22,8 +22,13 @@ public:
 
     virtual void SetAccountType(AccountType accountType) override;
 
+    virtual const std::string& GetSessionId() const override;
+
+    virtual void SetSessionId(const std::string& sessionId) override;
+
 private:
     Wt::WHBoxLayout* _mainLayout;
     Wt::WStackedWidget* _mainStack;
     AccountType _accountType = AccountType::Undefined;
+    std::string _sessionId;
 };

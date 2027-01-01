@@ -75,3 +75,7 @@ void Application::SetWidget(StackWidgetType type, const std::string& data) {
 AccountType Application::GetAccountType() const { return _accountType; }
 
 void Application::SetAccountType(const AccountType accountType) { _accountType = accountType; }
+
+const std::string& Application::GetSessionId() const { return _sessionId; }
+
+void Application::SetSessionId(const std::string& sessionId) { _sessionId = sessionId; }
