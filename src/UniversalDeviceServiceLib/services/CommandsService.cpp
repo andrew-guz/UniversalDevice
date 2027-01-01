@@ -12,6 +12,7 @@
 #include <crow/common.h>
 #include <crow/http_request.h>
 #include <crow/http_response.h>
+#include <crow/websocket.h>
 #include <nlohmann/json.hpp>
 #include <nlohmann/json_fwd.hpp>
 
@@ -56,9 +57,8 @@ crow::response CommandsService::SetCommands(const crow::request& request, const 
         if (missingRelayState)
             return crow::response(crow::BAD_REQUEST);
         if (_controller.AddOrUpdate(id, command)) {
-            auto connection = WebsocketsCache::Instance()->GetWebSocketConnection(Uuid(idString));
-            if (connection)
-                connection->send_text(static_cast<nlohmann::json>(command).dump());
+            WebsocketsCache::Instance()->DoForOne(
+                id, [&](crow::websocket::connection* connection) { connection->send_text(static_cast<nlohmann::json>(command).dump()); });
             return crow::response(crow::OK);
         }
     } catch (...) {

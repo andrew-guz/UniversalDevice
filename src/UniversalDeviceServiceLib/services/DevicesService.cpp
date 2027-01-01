@@ -8,6 +8,7 @@
 #include <crow/common.h>
 #include <crow/http_request.h>
 #include <crow/http_response.h>
+#include <crow/websocket.h>
 #include <fmt/format.h>
 #include <nlohmann/json.hpp>
 #include <nlohmann/json_fwd.hpp>
@@ -137,15 +138,19 @@ crow::response DevicesService::DeleteDevice(const std::string& idString) {
 }
 
 crow::response DevicesService::RestartDevice(const std::string& idString) {
-    auto connection = WebsocketsCache::Instance()->GetWebSocketConnection(Uuid{ idString });
-    if (connection) {
-        LOG_INFO_MSG(fmt::format("Restarting device {}", idString));
-        connection->send_text(nlohmann::json{
-            { "restart", true },
-        }
-                                  .dump());
+    bool found = false;
+    WebsocketsCache::Instance()->DoForOne(
+        Uuid{ idString },
+        [&](crow::websocket::connection* connection) {
+            LOG_INFO_MSG(fmt::format("Restarting device {}", idString));
+            connection->send_text(nlohmann::json{
+                { "restart", true },
+            }
+                                      .dump());
+        },
+        &found);
+    if (found)
         return crow::response(crow::OK);
-    }
 
     LOG_ERROR_MSG(fmt::format("Failed to restart device {} - not connected", idString));
 

@@ -8,6 +8,7 @@
 #include <crow/common.h>
 #include <crow/http_request.h>
 #include <crow/http_response.h>
+#include <crow/websocket.h>
 #include <nlohmann/json.hpp>
 #include <nlohmann/json_fwd.hpp>
 
@@ -48,9 +49,9 @@ crow::response SettingsService::SetSettings(const crow::request& request, const 
         const Settings settings = nlohmann::json::parse(request.body).get<Settings>();
         if (_controller.AddOrUpdate(id, settings)) {
             // Attention! Device awaits exact settings, not variant.
-            auto connection = WebsocketsCache::Instance()->GetWebSocketConnection(Uuid(idString));
-            if (connection)
+            WebsocketsCache::Instance()->DoForOne(Uuid{ idString }, [&](crow::websocket::connection* connection) {
                 connection->send_text(static_cast<nlohmann::json>(settings).dump());
+            });
             return crow::response(crow::OK);
         }
     } catch (...) {

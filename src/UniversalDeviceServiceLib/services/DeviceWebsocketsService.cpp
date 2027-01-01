@@ -53,9 +53,14 @@ void DeviceWebsocketsService::OnWebSocketMessage(crow::websocket::connection& co
                                          .dump());
             }
         } else {
-            auto knownConnection = WebsocketsCache::Instance()->GetWebSocketConnection(GetProviderId(message._header._description));
             // connection != null always
-            if (knownConnection == &connection) {
+            bool found = false;
+            bool same = false;
+            WebsocketsCache::Instance()->DoForOne(
+                GetProviderId(message._header._description),
+                [&](crow::websocket::connection* knownConnection) { same = knownConnection == &connection; },
+                &found);
+            if (found && same) {
                 // not all messages need answers
                 auto result = CallProcessorsJsonResult(timestamp, message);
                 if (!result.is_null())

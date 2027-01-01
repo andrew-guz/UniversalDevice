@@ -10,6 +10,7 @@
 
 #include <boost/hof.hpp>
 #include <boost/hof/match.hpp>
+#include <crow/websocket.h>
 #include <fmt/format.h>
 #include <nlohmann/json.hpp>
 #include <nlohmann/json_fwd.hpp>
@@ -143,11 +144,10 @@ void EventsProcessor::SendCommand(const Uuid& id, const Command& command, const 
             return;
 
         if (_commandsController.AddOrUpdate(id, command)) {
-            auto connection = WebsocketsCache::Instance()->GetWebSocketConnection(id);
-            if (connection) {
+            WebsocketsCache::Instance()->DoForOne(id, [&](crow::websocket::connection* connection) {
                 connection->send_text(static_cast<nlohmann::json>(command).dump());
                 LOG_INFO_MSG(logMessage);
-            }
+            });
         }
     } catch (...) {
         LOG_ERROR_MSG(fmt::format("EventsProcessor::SendCommand '{}' failed", static_cast<nlohmann::json>(command).dump()));
